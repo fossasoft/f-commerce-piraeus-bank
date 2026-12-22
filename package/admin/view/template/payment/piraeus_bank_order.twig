@@ -1,0 +1,53 @@
+{% if payments %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover">
+      <thead>
+        <tr>
+          <th>{{ column_reference }}</th>
+          <th>{{ column_status }}</th>
+          <th class="text-end">{{ column_amount }}</th>
+          <th>{{ column_date_added }}</th>
+          <th class="text-end">{{ column_action }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in payments %}
+          <tr>
+            <td>{{ payment.transaction_id|e ?: payment.reference }}{% if payment.mode == 'test' %} <span class="badge bg-warning">{{ text_test_short }}</span>{% endif %}<br/><small class="text-muted">{% if payment.approval_code %}{{ text_approval }} {{ payment.approval_code|e }} · {% endif %}{% if payment.transaction_id %}{{ payment.reference }}{% endif %}</small></td>
+            <td><span class="badge bg-{{ payment.status == 'paid' ? 'success' : (payment.status == 'failed' ? 'danger' : 'secondary') }}">{{ payment.text }}</span>{% if payment.method %} {{ payment.method }}{% endif %}{% if payment.message %}<br/><small class="text-muted">{{ payment.message }}</small>{% endif %}</td>
+            <td class="text-end">{{ payment.amount }} €{% if payment.installments > 1 %}<br/><small class="text-muted">{{ text_installments|replace({ '%s': payment.installments }) }}</small>{% endif %}</td>
+            <td>{{ payment.date_added }}</td>
+            <td class="text-end">{% if payment.status != 'paid' %}<button type="button" value="{{ payment.piraeus_bank_payment_id }}" class="btn btn-light button-piraeus-check">{{ button_check }}</button>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted mb-0">{{ text_refund }}</p>
+{% else %}
+  <p class="text-muted mb-0">{{ text_no_payments }}</p>
+{% endif %}
+<script type="text/javascript"><!--
+$('.button-piraeus-check').on('click', function() {
+    var button = this;
+
+    $.ajax({
+        url: {{ check|json_encode }},
+        type: 'post',
+        data: { piraeus_bank_payment_id: button.value },
+        dataType: 'json',
+        beforeSend: function() {
+            $(button).button('loading');
+        },
+        complete: function() {
+            $(button).button('reset');
+        },
+        success: function(json) {
+            $('#alert').prepend('<div class="alert alert-' + (json['success'] ? 'success' : 'danger') + ' alert-dismissible"><i class="fa-solid fa-circle-' + (json['success'] ? 'check' : 'exclamation') + '"></i> ' + (json['success'] || json['error']) + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+//--></script>

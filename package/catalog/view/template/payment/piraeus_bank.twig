@@ -1,0 +1,59 @@
+{% if message %}<div class="alert alert-warning"><i class="fa-solid fa-circle-exclamation"></i> {{ message }}</div>{% endif %}
+{% if test %}<div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_test }}</div>{% endif %}
+<p class="text-muted">{{ text_info }}</p>
+{% if installments %}
+  <div class="mb-3">
+    <label for="input-installments" class="form-label">{{ entry_installments }}</label>
+    <select name="installments" id="input-installments" class="form-select">
+      {% for number, text in installments %}
+        <option value="{{ number }}">{{ text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+{% endif %}
+<div class="text-end">
+  <button type="button" id="button-confirm" class="btn btn-primary">{{ button_pay }}</button>
+</div>
+<script type="text/javascript"><!--
+$('#button-confirm').on('click', function() {
+    var element = this;
+
+    $.ajax({
+        url: 'index.php?route=extension/piraeus_bank/payment/piraeus_bank.confirm&language={{ language }}',
+        type: 'post',
+        data: { installments: $('#input-installments').val() || 1 },
+        dataType: 'json',
+        beforeSend: function() {
+            $(element).button('loading');
+        },
+        success: function(json) {
+            if (json['fields']) {
+                var form = $('<form method="post"></form>').attr('action', json['action']);
+
+                $.each(json['fields'], function(name, value) {
+                    $('<input type="hidden"/>').attr('name', name).val(value).appendTo(form);
+                });
+
+                form.appendTo('body').trigger('submit');
+
+                return;
+            }
+
+            $(element).button('reset');
+
+            if (json['error']) {
+                $('#alert').prepend('<div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> ' + json['error'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
+            }
+
+            if (json['redirect']) {
+                location = json['redirect'];
+            }
+        },
+        error: function(xhr, ajaxOptions, thrownError) {
+            $(element).button('reset');
+
+            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
+        }
+    });
+});
+//--></script>
