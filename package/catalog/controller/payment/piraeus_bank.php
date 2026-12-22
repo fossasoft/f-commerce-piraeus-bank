@@ -69,6 +69,13 @@ class PiraeusBank extends \Fcommerce\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_payment_method');
 		} elseif ($model->isPaid((int)$order_info['order_id'])) {
 			$json['redirect'] = $this->url->link('checkout/success', 'language=' . $this->config->get('config_language'), true);
+		} elseif (isset($this->model_checkout_order->canPlace) && !$this->model_checkout_order->canPlace((int)$order_info['order_id'])) {
+			// Sold out since the checkout was opened: say so before any money moves (f-commerce 2.15)
+			$this->load->language('checkout/order');
+
+			$this->session->data['error'] = $this->language->get('error_place');
+
+			$json['redirect'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'), true);
 		}
 
 		if (!$json) {

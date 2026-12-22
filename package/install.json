@@ -1,7 +1,7 @@
 {
   "name": "Piraeus Bank",
   "code": "piraeus_bank",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Fossasoft",
   "link": "https://github.com/fossasoft/f-commerce-piraeus-bank",
   "description": "Card and IRIS payments with ePay Paycenter of Piraeus Bank, with interest-free installments.",
